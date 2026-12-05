@@ -193,6 +193,7 @@ class BashCompleteKeyValueList(BashCompletionCode):
 
     def __init__(self, ctxt, trace, completer, pair_separator, value_separator,
                  values, condition_func):
+        trace.append('key_value_list')
         args = []
 
         for definition in utils.get_key_value_list_definitions(values):

@@ -149,6 +149,7 @@ class BashCompleteKeyValuePair(BashCompletionCode):
 
     def __init__(self, ctxt, trace, completer, value_separator, values,
                  condition_func):
+        trace.append('key_value_list')
         args = []
 
         for key, _desc, complete in values:
