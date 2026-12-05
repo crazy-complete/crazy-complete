@@ -23,6 +23,9 @@
 #   --pid-file:
 #     This option will only be suggested if --background is given.
 #
+#   --priority:
+#     The values of this option won't be sorted alphabetically (see `nosort`).
+#
 #   -o|--options:
 #     This option takes a comma-separated list of key=value pairs.
 #
@@ -37,7 +40,7 @@
 #   $ example view-log --pager
 #   $ example view-log --pager=less
 #
-# Note: For reasons of clarity, `help` parameter has been omitted.
+# Note: For reasons of clarity, the `help:` parameter has been omitted.
 
 # Defines can be handy if completers are reused or to keep the definition clean
 
@@ -51,7 +54,7 @@ complete_priority: ['choices', {
 }]
 
 complete_options: ['key_value_list', ',', '=', [
-  ['lang',   'set language',  ['locale']],
+  ['lang',   'set language',  ['language']],
   ['user',   'set user',      ['user']],
   ['group',  'set group',     ['group']],
 ]]

@@ -38,7 +38,7 @@ function _example__list
   set -l remaining_values_idxs
 
   if $duplicates
-    set remaining_values_idxs (command seq 1 (count $values))
+    set remaining_values_idxs (seq 1 (count $values))
   else
     set i 1
     for value in $values
@@ -69,44 +69,10 @@ function _example__list
 end
 
 function _example__get_completing_arg
-  set -l arg (commandline -ct | string unescape)
-
-  switch $arg
-    case '--*=' '--*=*'
-      set arg (string replace -r -- '^-[^=]*=' '' $arg)
-    case '-*'
-      set -l prog (commandline -po)[1]
-      set -l progdef (complete -c $prog)
-
-      set -l full_opt (string match -r -- '^-[a-zA-Z0-9]+=' $arg)
-      set -l opt (string sub -s 2 -e -1 -- $full_opt)
-      set -l optdefs (string match -re -- " -(o|-old-option) $opt( |\$)" $progdef)
-      set -l optdefs (string match -re -- " -(x|r|a|-(exclusive|require-parameter|arguments))( |\$)" $optdefs)
-
-      if test (count $optdefs) -gt 0
-        set arg (string replace -m 1 -- $full_opt '' $arg)
-      else
-        set -l i 2
-
-        while test $i -lt (string length -- $arg)
-          set -l opt (string sub -s $i -l 1 -- $arg)
-          set -l optdefs (string match -re -- " -(s|-short-option) $opt( |\$)" $progdef)
-          set -l optdefs (string match -re -- " -(x|r|a|-(exclusive|require-parameter|arguments))( |\$)" $optdefs)
-
-          if test (count $optdefs) -gt 0
-            set arg (string sub -s (math $i + 1) -- "$arg")
-            break
-          end
-
-          set i (math $i + 1)
-        end
-      end
-  end
-
   if test -n "$__fish_stripprefix"
-    string replace -r -- $__fish_stripprefix '' "$arg"
+    string replace -r -- $__fish_stripprefix '' "$__QUERY_CACHE_CURRENT_ARG"
   else
-    printf '%s\n' "$arg"
+    printf '%s\n' "$__QUERY_CACHE_CURRENT_ARG"
   end
 end
 
@@ -117,18 +83,38 @@ function _example__key_value_list
   set -l keys
   set -l descriptions
   set -l functions
+  set -l excludes
   set -l i
 
-  for i in (command seq 3 3 (count $argv))
+  for i in (seq 3 4 (count $argv))
     set -a keys $argv[$i]
     set -a descriptions $argv[(math $i + 1)]
     set -a functions $argv[(math $i + 2)]
+    set -a excludes $argv[(math $i + 3)]
   end
 
   set -l comp (_example__get_completing_arg)
+  set -l remaining (seq 1 (count $keys))
+  set -l pairs (string split -- $sep1 $comp)
+  set -l pair
+
+  for pair in $pairs
+    set -l split (string split -m1 -- $sep2 $pair)
+    set i (contains -i -- $split[1] $keys)
+
+    if test $status -eq 0
+      set -l exclude
+      for exclude in (string split -- ' ' $excludes[$i])
+        set i (contains -i -- $exclude $keys)
+        if test $status -eq 0
+          set remaining (string match -v $i -- $remaining)
+        end
+      end
+    end
+  end
 
   if test -z "$comp" || test (string sub -s -1 -l 1 -- $comp) = $sep1
-    for i in (command seq 1 (count $keys))
+    for i in $remaining
       if test "$functions[$i]" = false
         printf '%s%s\t%s\n' "$comp" $keys[$i] "$descriptions[$i]"
       else
@@ -140,7 +126,7 @@ function _example__key_value_list
 
   function _example__call_func_for_key -S
     set -l i
-    for i in (command seq 1 (count $keys))
+    for i in (seq 1 (count $keys))
       if test $keys[$i] = $argv[1]
         set -g __fish_stripprefix "^.*"(string escape --style=regex -- $sep2)
         $functions[$i]
@@ -150,8 +136,8 @@ function _example__key_value_list
     end
   end
 
-  set -l pair (string split -- $sep1 $comp)[-1]
-  set -l split (string split -- $sep2 $pair)
+  set -l pair $pairs[-1]
+  set -l split (string split -m1 -- $sep2 $pair)
 
   switch $pair
     case "*$sep2*"
@@ -168,7 +154,7 @@ function _example__key_value_list
       set -l key_len (string length -- $split[1])
       set comp (string sub -e -$key_len -- $comp)
 
-      for i in (command seq 1 (count $keys))
+      for i in $remaining
         if test "$functions[$i]" = false
           printf '%s%s\t%s\n' "$comp" $keys[$i] "$descriptions[$i]"
         else
@@ -178,180 +164,213 @@ function _example__key_value_list
   end
 end
 
-function _example__query
-
+function _example__query_init
+  set -l definitions $argv
   set -l positionals
   set -l positionals_positions
   set -l having_options
+  set -l leading_stacked_short_options
   set -l option_values
+  set -l last_arg_is_option_argument false
 
-  set -l options $argv[1]
-  set -e argv[1]
+  function _example_match_positionals -S
+    set -l patterns (string split -- '>' "$argv[1]")
+    set -l i (count $patterns)
 
-  set -l cmd $argv[1]
-  set -e argv[1]
+    while test $i -ge 1
+      string match -q -r -- "^$patterns[$i]\$" "$positionals[$i]" || return 1
+      set i (math $i - 1)
+    end
+  end
 
-  set -l my_cache_key "$(commandline -b) $options"
+  function _example_get_option -S
+    set -l option $argv[1]
+    set -l i (count $definitions)
 
-  if test "$__QUERY_CACHE_KEY" = "$my_cache_key"
-    set positionals    $__QUERY_CACHE_POSITIONALS
-    set positionals_positions $__QUERY_CACHE_POSITIONALS_POSITIONS
-    set having_options $__QUERY_CACHE_HAVING_OPTIONS
-    set option_values  $__QUERY_CACHE_OPTION_VALUES
-  else
-
-    set -l short_opts_with_arg
-    set -l short_opts_without_arg
-    set -l short_opts_with_optional_arg
-    set -l long_opts_with_arg
-    set -l long_opts_without_arg
-    set -l long_opts_with_optional_arg
-
-    set -l option
-
-    if test -n "$options"
-      for option in (string split -- ',' $options)
-        if false
-          true
-        else if string match -qr -- '^--.+=$' $option
-          set -a long_opts_with_arg (string replace -- '=' '' $option)
-        else if string match -qr -- '^--.+=\?$' $option
-          set -a long_opts_with_optional_arg (string replace -- '=?' '' $option)
-        else if string match -qr -- '^--.+$' $option
-          set -a long_opts_without_arg $option
-        else if string match -qr -- '^-.=$' $option
-          set -a short_opts_with_arg (string replace -- '=' '' $option)
-        else if string match -qr -- '^-.=\?$' $option
-          set -a short_opts_with_optional_arg (string replace -- '=?' '' $option)
-        else if string match -qr -- '^-.$' $option
-          set -a short_opts_without_arg $option
+    while test $i -ge 1
+      set -l split (string split -m 1 -- '=>' $definitions[$i])
+      if _example_match_positionals "$split[1]"
+        set -l opt
+        for opt in (string split -- ' ' $split[2])
+          test "$opt" = "$option"   && begin echo '0'; return; end
+          test "$opt" = "$option="  && begin echo '1'; return; end
+          test "$opt" = "$option=?" && begin echo '?'; return; end
         end
       end
+
+      set i (math $i - 1)
     end
+  end
 
-    set -l cmdline (commandline -poc)
-    set -l cmdline_count (count $cmdline)
+  set -l cmdline (commandline -poc)
+  set -l cmdline_count (count $cmdline)
 
-    set -l argi 2 # cmdline[1] is command name
-    while test $argi -le $cmdline_count
-      set -l arg "$cmdline[$argi]"
-      set -l have_trailing_arg (test $argi -lt $cmdline_count && echo true || echo false)
+  set -l argi 2 # cmdline[1] is command name
+  while test $argi -le $cmdline_count
+    set -l arg "$cmdline[$argi]"
+    set -l have_trailing_arg (test $argi -lt $cmdline_count && echo true || echo false)
+    set leading_stacked_short_options
 
-      switch $arg
-        case '-'
-          set -a positionals -
-          set -s positionals_positions $argi
-        case '--'
-          set -a positionals $cmdline[$(math $argi + 1)..]
-          set -a positionals_positions (command seq (math $argi + 1) $cmdline_count)
-          break
-        case '--*=*'
-          set -l split (string split -m 1 -- '=' $arg)
-          set -a having_options $split[1]
-          set -a option_values "$split[2]"
-        case '--*'
-          if contains -- $arg $long_opts_with_arg
-            if $have_trailing_arg
-              set -a having_options $arg
+    switch $arg
+      case '-'
+        set -a positionals -
+        set -a positionals_positions $argi
+      case '--'
+        set -a positionals $cmdline[$(math $argi + 1)..]
+        set -a positionals_positions (seq (math $argi + 1) $cmdline_count)
+        break
+      case '--*=*'
+        set -l split (string split -m 1 -- '=' $arg)
+        set -a having_options $split[1]
+        set -a option_values "$split[2]"
+      case '--*'
+        set -l option_type (_example_get_option $arg)
+        if test "$option_type" = '1'
+          if $have_trailing_arg
+            set -a having_options $arg
+            set -a option_values $cmdline[(math $argi + 1)]
+            set argi (math $argi + 1)
+          else
+            set last_arg_is_option_argument true
+          end
+        else
+          set -a having_options $arg
+          set -a option_values ''
+        end
+      case '-*'
+        set -l end_of_parsing false
+
+        set -l arg_length (string length -- $arg)
+        set -l i 2
+        while not $end_of_parsing; and test $i -le $arg_length
+          set -l option "-$(string sub -s $i -l 1 -- $arg)"
+          set -l trailing_chars "$(string sub -s (math $i + 1) -- $arg)"
+          set -l option_type (_example_get_option $option)
+
+          if test "$option_type" = '0'
+            set -a having_options $option
+            set -a option_values ''
+            test $i -lt $arg_length && set -a leading_stacked_short_options $option
+          else if test "$option_type" = '1'
+            set end_of_parsing true
+
+            if test -n "$trailing_chars"
+              set -a having_options $option
+              set -a option_values $trailing_chars
+            else if $have_trailing_arg
+              set -a having_options $option
               set -a option_values $cmdline[(math $argi + 1)]
               set argi (math $argi + 1)
+            else
+              set last_arg_is_option_argument true
             end
-          else
-            set -a having_options $arg
-            set -a option_values ''
+          else if test "$option_type" = '?'
+            set end_of_parsing true
+            set -a having_options $option
+            set -a option_values "$trailing_chars" # may be empty
           end
-        case '-*'
-          set -l end_of_parsing false
 
-          set -l arg_length (string length -- $arg)
-          set -l i 2
-          while not $end_of_parsing; and test $i -le $arg_length
-            set -l option "-$(string sub -s $i -l 1 -- $arg)"
-            set -l trailing_chars "$(string sub -s (math $i + 1) -- $arg)"
-
-            if contains -- $option $short_opts_without_arg
-              set -a having_options $option
-              set -a option_values ''
-            else if contains -- $option $short_opts_with_arg
-              set end_of_parsing true
-
-              if test -n "$trailing_chars"
-                set -a having_options $option
-                set -a option_values $trailing_chars
-              else if $have_trailing_arg
-                set -a having_options $option
-                set -a option_values $cmdline[(math $argi + 1)]
-                set argi (math $argi + 1)
-              end
-            else if contains -- $option $short_opts_with_optional_arg
-              set end_of_parsing true
-              set -a having_options $option
-              set -a option_values "$trailing_chars" # may be empty
-            end
-
-            set i (math $i + 1)
-          end
-        case '*'
-          set -a positionals $arg
-          set -a positionals_positions $argi
-      end
-
-      set argi (math $argi + 1)
+          set i (math $i + 1)
+        end
+      case '*'
+        set -a positionals $arg
+        set -a positionals_positions $argi
     end
 
-    set -g __QUERY_CACHE_POSITIONALS    $positionals
-    set -g __QUERY_CACHE_POSITIONALS_POSITIONS $positionals_positions
-    set -g __QUERY_CACHE_HAVING_OPTIONS $having_options
-    set -g __QUERY_CACHE_OPTION_VALUES  $option_values
-    set -g __QUERY_CACHE_KEY            $my_cache_key
+    set argi (math $argi + 1)
   end
 
-  switch $cmd
-    case 'positional_contains'
-      set -l positional_num $argv[1]
-      set -e argv[1]
-      contains -- $positionals[$positional_num] $argv && return 0 || return 1
-    case 'has_option'
-      set -l with_incomplete false
+  set -g __QUERY_CACHE_POSITIONALS    $positionals
+  set -g __QUERY_CACHE_POSITIONALS_POSITIONS $positionals_positions
+  set -g __QUERY_CACHE_HAVING_OPTIONS $having_options
+  set -g __QUERY_CACHE_OPTION_VALUES  $option_values
+  set -g __QUERY_CACHE_LEADING_STACKED_OPTIONS $leading_stacked_short_options
 
-      if test $argv[1] = 'WITH_INCOMPLETE'
-        set with_incomplete true
-        set -e argv[1]
-      end
+  set -l cmdline_last_arg (commandline -ct | string unescape)
+  set -g __QUERY_CACHE_CURRENT_ARG $cmdline_last_arg
 
-      for option in $having_options
-        contains -- $option $argv && return 0
-      end
+  $last_arg_is_option_argument && return
 
-      if $with_incomplete
-        set -l tokens (commandline -po)
-        set -e tokens[1]
-        for option in $argv
-          if test 2 -eq (string length -- $option)
-            set option (string sub -l 1 -s 2 -- $option)
-            string match -q -r -- "^-[A-z0-9]*$option\$"   $tokens[-2] && return 0
-            string match -q -r -- "^-[A-z0-9]*$option.*\$" $tokens[-1] && return 0
-          else
-            string match -q -r -- "^$option\$"       $tokens[-2] && return 0
-            string match -q -r -- "^$option(=.*)?\$" $tokens[-1] && return 0
-            contains -- $tokens[-1] $argv && return 0
-          end
-        end
-      end
-
-      return 1
-    case 'num_of_positionals'
-      switch (count $argv)
-        case 0
-          count $positionals
-        case 2
-          if contains -- $argv[1] -lt -le -eq -ne -gt -ge;
-            test (count $positionals) $argv[1] $argv[2] && return 0 || return 1
-          end
-      end
-    case 'positional_pos'
-      echo $positionals_positions[$argv[1]]
+  set -l split (string split -m1 -- '=' $cmdline_last_arg)
+  if test $status -eq 0 && contains -- (_example_get_option $split[1]) '1' '?'
+    set -g __QUERY_CACHE_CURRENT_ARG $split[2]
+    return
   end
+
+  set -l arg_length (string length -- $cmdline_last_arg)
+  set -l i 2
+  while test $i -le $arg_length
+    set -l option "-$(string sub -s $i -l 1 -- $cmdline_last_arg)"
+    if contains -- (_example_get_option $option) '1' '?'
+      set -g __QUERY_CACHE_CURRENT_ARG (string sub -s (math $i + 1) -- $cmdline_last_arg)
+      return
+    end
+
+    set i (math $i + 1)
+  end
+end
+
+function _example__positional_position
+  echo $__QUERY_CACHE_POSITIONALS_POSITIONS[$argv[1]]
+end
+
+function _example__positional_contains
+  set -l positional_num $argv[1]
+  set -e argv[1]
+  contains -- $__QUERY_CACHE_POSITIONALS[$positional_num] $argv
+end
+
+function _example__has_option
+  set -l option
+  set -l with_incomplete false
+
+  if test $argv[1] = 'WITH_INCOMPLETE'
+    set with_incomplete true
+    set -e argv[1]
+  end
+
+  for option in $__QUERY_CACHE_LEADING_STACKED_OPTIONS
+    contains -- $option $argv && return 1
+  end
+
+  for option in $__QUERY_CACHE_HAVING_OPTIONS
+    contains -- $option $argv && return 0
+  end
+
+  if $with_incomplete
+    set -l tokens (commandline -po)
+    set -e tokens[1]
+    for option in $argv
+      if test 2 -eq (string length -- $option)
+        set option (string sub -l 1 -s 2 -- $option)
+        string match -rq -- "^-[A-z0-9]*$option\$"   $tokens[-2] && return 0
+        string match -rq -- "^-[A-z0-9]*$option.*\$" $tokens[-1] && return 0
+      else
+        string match -q -r -- "^$option\$"       $tokens[-2] && return 0
+        string match -q -r -- "^$option(=.*)?\$" $tokens[-1] && return 0
+        contains -- $tokens[-1] $argv && return 0
+      end
+    end
+  end
+
+  return 1
+end
+
+function _example__num_of_positionals
+  switch (count $argv)
+    case 0
+      count $__QUERY_CACHE_POSITIONALS
+    case 2
+      test (count $__QUERY_CACHE_POSITIONALS) $argv[1] $argv[2] && return 0 || return 1
+  end
+end
+
+function _example__prepare
+  _example__query_init \
+    '=>-h --help' \
+    '(start|launch)=>-v --verbose --deprecated-option --preserve-env= --priority= --foreground --background --pid-file= -o= --options=' \
+    '(view\-log)=>--pager=?'
+  return 0
 end
 
 function _example_start__--preserve-env
@@ -359,14 +378,231 @@ function _example_start__--preserve-env
 end
 
 function _example_start__-o
-  command locale -a
+  printf '%s\t%s\n' \
+    aa Afar \
+    ab Abkhazian \
+    ae Avestan \
+    af Afrikaans \
+    ak Akan \
+    am Amharic \
+    an Aragonese \
+    ar Arabic \
+    as Assamese \
+    asa Asu \
+    av Avaric \
+    ay Aymara \
+    az Azerbaijani \
+    ba Bashkir \
+    be Belarusian \
+    bem Bemba \
+    bez Bena \
+    bg Bulgarian \
+    bh 'Bihari languages' \
+    bi Bislama \
+    bm Bambara \
+    bn Bengali \
+    bo Tibetan \
+    br Breton \
+    bs Bosnian \
+    ca Catalan \
+    ce Chechen \
+    cgg Chiga \
+    ch Chamorro \
+    chr Cherokee \
+    co Corsican \
+    cr Cree \
+    cs Czech \
+    cu 'Church Slavic: Old Slavonic, Church Slavonic, Old Bulgarian, Old Church Slavonic' \
+    cv Chuvash \
+    cy Welsh \
+    da Danish \
+    dav Taita \
+    de German \
+    dv 'Divehi: Dhivehi, Maldivian' \
+    dz Dzongkha \
+    ebu Embu \
+    ee Ewe \
+    el Greek \
+    en English \
+    eo Esperanto \
+    es Spanish \
+    et Estonian \
+    eu Basque \
+    fa Persian \
+    ff Fulah \
+    fi Finnish \
+    fil Filipino \
+    fj Fijian \
+    fo Faroese \
+    fr French \
+    fy 'Western Frisian' \
+    ga Irish \
+    gd 'Gaelic: Scottish Gaelic' \
+    gl Galician \
+    gn Guarani \
+    gsw 'Swiss German' \
+    gu Gujarati \
+    guz Gusii \
+    gv Manx \
+    ha Hausa \
+    haw Hawaiian \
+    he Hebrew \
+    hi Hindi \
+    ho 'Hiri Motu' \
+    hr Croatian \
+    ht 'Haitian: Haitian Creole' \
+    hu Hungarian \
+    hy Armenian \
+    hz Herero \
+    ia 'Interlingua (International Auxiliary Language Association)' \
+    id Indonesian \
+    ie 'Interlingue: Occidental' \
+    ig Igbo \
+    ii 'Sichuan Yi' \
+    ik Inupiaq \
+    io Ido \
+    is Icelandic \
+    it Italian \
+    iu Inuktitut \
+    ja Japanese \
+    jmc Machame \
+    jv Javanese \
+    ka Georgian \
+    kg Kongo \
+    ki Kikuyu \
+    kj 'Kuanyama: Kwanyama' \
+    kk Kazakh \
+    kl Kalaallisut \
+    kln Kalenjin \
+    km 'Central Khmer' \
+    kn Kannada \
+    ko Korean \
+    kok Konkani \
+    kr Kanuri \
+    ks Kashmiri \
+    ku Kurdish \
+    kv Komi \
+    kw Cornish \
+    ky 'Kirghiz: Kyrgyz' \
+    la Latin \
+    lag Langi \
+    lb 'Luxembourgish: Letzeburgesch' \
+    lg Ganda \
+    li 'Limburgan: Limburger, Limburgish' \
+    ln Lingala \
+    lo Lao \
+    lt Lithuanian \
+    lu Luba-Katanga \
+    luo Luo \
+    luy Luyia \
+    lv Latvian \
+    mas Masai \
+    mer Meru \
+    mfe Morisyen \
+    mg Malagasy \
+    mh Marshallese \
+    mi 'Māori' \
+    mk Macedonian \
+    ml Malayalam \
+    mn Mongolian \
+    mr Marathi \
+    ms Malay \
+    mt Maltese \
+    my Burmese \
+    na Nauru \
+    naq Nama \
+    nb 'Norwegian Bokmål' \
+    nd 'North Ndebele' \
+    ne Nepali \
+    ng Ndonga \
+    nl Dutch \
+    nn 'Norwegian Nynorsk' \
+    no Norwegian \
+    nr 'South Ndebele' \
+    nv 'Navajo: Navaho' \
+    ny 'Chichewa: Chewa, Nyanja' \
+    nyn Nyankole \
+    oc Occitan \
+    oj Ojibwa \
+    om Oromo \
+    or Oriya \
+    os 'Ossetian: Ossetic' \
+    pa Punjabi \
+    pi Pali \
+    pl Polish \
+    ps Pashto \
+    pt Portuguese \
+    qu Quechua \
+    rm Romansh \
+    rn Rundi \
+    ro Romanian \
+    rof Rombo \
+    ru Russian \
+    rw Kinyarwanda \
+    rwk Rwa \
+    sa Sanskrit \
+    saq Samburu \
+    sc Sardinian \
+    sd Sindhi \
+    se 'Northern Sami' \
+    seh Sena \
+    ses 'Koyraboro Senni' \
+    sg Sango \
+    shi Tachelhit \
+    si Sinhala \
+    sk Slovak \
+    sl Slovenian \
+    sm Samoan \
+    sn Shona \
+    so Somali \
+    sq Albanian \
+    sr Serbian \
+    ss Swati \
+    st 'Southern Sotho' \
+    su Sundanese \
+    sv Swedish \
+    sw Swahili \
+    ta Tamil \
+    te Telugu \
+    teo Teso \
+    tg Tajik \
+    th Thai \
+    ti Tigrinya \
+    tk Turkmen \
+    tl Tagalog \
+    tn Tswana \
+    to 'Tonga (Tonga Islands)' \
+    tr Turkish \
+    ts Tsonga \
+    tt Tatar \
+    tw Twi \
+    ty Tahitian \
+    tzm 'Central Morocco Tamazight' \
+    ug 'Uighur: Uyghur' \
+    uk Ukrainian \
+    ur Urdu \
+    uz Uzbek \
+    ve Venda \
+    vi Vietnamese \
+    vo 'Volapük' \
+    vun Vunjo \
+    wa Walloon \
+    wo Wolof \
+    xh Xhosa \
+    xog Soga \
+    yi Yiddish \
+    yo Yoruba \
+    za 'Zhuang: Chuang' \
+    zh Chinese \
+    zu Zulu
 end
 
 function _example_start__-o0
-  _example__key_value_list , = \
-    lang 'set language' _example_start__-o \
-    user 'set user' __fish_complete_users \
-    group 'set group' __fish_complete_groups
+  set -l a
+  set -a a lang 'set language' _example_start__-o lang
+  set -a a user 'set user' __fish_complete_users user
+  set -a a group 'set group' __fish_complete_groups group
+  _example__key_value_list , = $a
 end
 
 function _example_start__--priority
@@ -378,14 +614,17 @@ function _example_start__--priority
 end
 
 function _example_start__argument
-  set -l opts -v,--verbose,--deprecated-option,--preserve-env=,--priority=,--foreground,--background,--pid-file=,-o=,--options=,-h,--help
-  set -l pos (_example__query "$opts" positional_pos 2)
+  set -l pos (_example__positional_position 2)
   set -l cmdline (commandline -poc | string escape) (commandline -ct)
   complete -C -- "$cmdline[$pos..]"
 end
 
 set -l prog 'example'
-set -l query '_example__query'
+set -l P '_example__prepare'
+set -l positional_contains '_example__positional_contains'
+set -l has_option '_example__has_option'
+set -l num_of_positionals '_example__num_of_positionals'
+set -l positional_position '_example__positional_position'
 
 # Delete existing completions
 complete -c $prog -e
@@ -394,38 +633,41 @@ complete -c $prog -e
 complete -c $prog -x
 
 # command example
-set -l opts "-h,--help"
-set -l C000 "not $query '$opts' has_option -h --help && not $query '$opts' num_of_positionals -ge 2"
-set -l C001 "$query '$opts' num_of_positionals -eq 0"
-complete -c $prog -n $C000 -s h -l help -f
-complete -c $prog -n $C001 -d Commands -f -a "start\\t'' launch\\t'' view-log\\t''"
+set -l C000 "not $has_option -h --help"
+set -l C001 "not $num_of_positionals -ge 2"
+set -l C002 "$num_of_positionals -eq 0"
+complete -c $prog -n $P -n $C000 -n $C001 -s h -l help -f
+complete -c $prog -n $P -n $C002 -d Commands -f -a "start\\t'' launch\\t'' view-log\\t''"
 
 # command example start
-set -l opts "-v,--verbose,--deprecated-option,--preserve-env=,--priority=,--foreground,--background,--pid-file=,-o=,--options=,-h,--help"
-set -l C000 "$query '$opts' positional_contains 1 start launch && not $query '$opts' has_option -h --help && not $query '$opts' num_of_positionals -ge 2"
-set -l C001 "$query '$opts' positional_contains 1 start launch && not $query '$opts' has_option -h --help --deprecated-option && $query '$opts' has_option WITH_INCOMPLETE --deprecated-option && not $query '$opts' num_of_positionals -ge 2"
-set -l C002 "$query '$opts' positional_contains 1 start launch && not $query '$opts' has_option -h --help --preserve-env && not $query '$opts' num_of_positionals -ge 2"
-set -l C003 "$query '$opts' positional_contains 1 start launch && not $query '$opts' has_option -h --help --priority && not $query '$opts' num_of_positionals -ge 2"
-set -l C004 "$query '$opts' positional_contains 1 start launch && not $query '$opts' has_option -h --help --background --foreground && not $query '$opts' num_of_positionals -ge 2"
-set -l C005 "$query '$opts' positional_contains 1 start launch && not $query '$opts' has_option -h --help --foreground --background && not $query '$opts' num_of_positionals -ge 2"
-set -l C006 "$query '$opts' positional_contains 1 start launch && $query '$opts' has_option --background && not $query '$opts' has_option -h --help --pid-file && not $query '$opts' num_of_positionals -ge 2"
-set -l C007 "$query '$opts' positional_contains 1 start launch && not $query '$opts' has_option -h --help -o --options && not $query '$opts' num_of_positionals -ge 2"
-set -l C008 "$query '$opts' num_of_positionals -eq 1 && $query '$opts' positional_contains 1 start launch"
-set -l C009 "$query '$opts' num_of_positionals -ge 2 && $query '$opts' positional_contains 1 start launch"
-complete -c $prog -n $C000 -s v -l verbose -f
-complete -c $prog -n $C001 -l deprecated-option -f
-complete -c $prog -n $C002 -l preserve-env -x -a '(_example__list , _example_start__--preserve-env)'
-complete -c $prog -n $C003 -l priority -kx -a '(_example_start__--priority)'
-complete -c $prog -n $C004 -l foreground -f
-complete -c $prog -n $C005 -l background -f
-complete -c $prog -n $C006 -l pid-file -Fr
-complete -c $prog -n $C007 -s o -l options -x -a '(_example_start__-o0)'
-complete -c $prog -n $C008 -x -a '(__fish_complete_command)'
-complete -c $prog -n $C009 -x -a '(_example_start__argument)'
+set -l C000 "$positional_contains 1 start launch"
+set -l C001 "not $has_option -h --help"
+set -l C002 "not $num_of_positionals -ge 2"
+set -l C003 "$has_option WITH_INCOMPLETE --deprecated-option"
+set -l C004 "not $has_option -h --help --deprecated-option"
+set -l C005 "not $has_option -h --help --preserve-env"
+set -l C006 "not $has_option -h --help --priority"
+set -l C007 "not $has_option -h --help --background --foreground"
+set -l C008 "not $has_option -h --help --foreground --background"
+set -l C009 "not $has_option -h --help --pid-file"
+set -l C010 "$has_option --background"
+set -l C011 "not $has_option -h --help -o --options"
+set -l C012 "$num_of_positionals -eq 1"
+set -l C013 "$num_of_positionals -ge 2"
+complete -c $prog -n $P -n $C000 -n $C001 -n $C002 -s v -l verbose -f
+complete -c $prog -n $P -n $C000 -n $C003 -n $C004 -n $C002 -l deprecated-option -f
+complete -c $prog -n $P -n $C000 -n $C005 -n $C002 -l preserve-env -x -a '(_example__list , _example_start__--preserve-env)'
+complete -c $prog -n $P -n $C000 -n $C006 -n $C002 -l priority -kx -a '(_example_start__--priority)'
+complete -c $prog -n $P -n $C000 -n $C007 -n $C002 -l foreground -f
+complete -c $prog -n $P -n $C000 -n $C008 -n $C002 -l background -f
+complete -c $prog -n $P -n $C000 -n $C009 -n $C002 -n $C010 -l pid-file -Fr
+complete -c $prog -n $P -n $C000 -n $C011 -n $C002 -s o -l options -x -a '(_example_start__-o0)'
+complete -c $prog -n $P -n $C012 -n $C000 -x -a '(__fish_complete_command)'
+complete -c $prog -n $P -n $C013 -n $C000 -x -a '(_example_start__argument)'
 
 # command example view-log
-set -l opts "--pager=?,-h,--help"
-set -l C000 "$query '$opts' positional_contains 1 view-log && not $query '$opts' has_option -h --help --pager"
-complete -c $prog -n $C000 -l pager -f -a '(__fish_complete_command)'
+set -l C000 "$positional_contains 1 view-log"
+set -l C001 "not $has_option -h --help --pager"
+complete -c $prog -n $P -n $C000 -n $C001 -l pager -f -a '(__fish_complete_command)'
 
 # vim: ft=fish ts=2 sts=2 sw=2 et

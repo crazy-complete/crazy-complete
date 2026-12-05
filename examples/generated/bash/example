@@ -2,6 +2,57 @@
 # crazy-complete: A tool that creates robust and reliable autocompletion scripts for Bash, Fish and Zsh.
 # For more information, visit: https://github.com/crazy-complete/crazy-complete
 
+_example__dequote() {
+  local in="$1" len=${#1} i=0 result='' ___break_pos=-1 ___in_quotes=0
+
+  for ((; i < len; ++i)); do
+    case "${in:i:1}" in
+      "'")
+        ___in_quotes=1
+        for ((++i; i < len; ++i)); do
+          [[ "${in:i:1}" == "'" ]] && { ___in_quotes=0; break; }
+          result+="${in:i:1}"
+        done;;
+      '"')
+        ___in_quotes=2
+        for ((++i; i < len; ++i)); do
+          [[ "${in:i:1}" == '"' ]] && { ___in_quotes=0; break; }
+
+          if [[ "${in:i:1}" == '\' ]]; then
+            result+="${in:$((++i)):1}"
+          else
+            result+="${in:i:1}"
+          fi
+        done;;
+      '\')
+        result+="${in:$((++i)):1}";;
+      [$COMP_WORDBREAKS])
+        result+="${in:i:1}"
+        ___break_pos=${#result};;
+      *)
+        result+="${in:i:1}";;
+    esac
+  done
+
+  local -n ___RESULT=$2
+  local -n ___BREAK_POS=$3
+  local -n ___IN_QUOTES=$4
+  ___RESULT="$result"
+  ___BREAK_POS=$___break_pos
+  ___IN_QUOTES=$___in_quotes
+}
+
+_example__dequote_words() {
+  local word dequoted break_pos in_quotes
+
+  words_dequoted=()
+
+  for word in "${words[@]}"; do
+    _example__dequote "$word" dequoted break_pos in_quotes
+    words_dequoted+=("$dequoted")
+  done
+}
+
 _example__parse_commandline() {
   POSITIONALS=()
   END_OF_OPTIONS=0
@@ -40,12 +91,12 @@ _example__parse_commandline() {
   }
 
   for ((argi=1; argi < cword; ++argi)); do
-    arg="${words[argi]}"
+    arg="${words_dequoted[argi]}"
 
     case "$arg" in
       --)
         END_OF_OPTIONS=1
-        POSITIONALS+=("${words[@]:$((++argi))}")
+        POSITIONALS+=("${words_dequoted[@]:$((++argi))}")
         return;;
       --*=*)
         if __find_option "$cmd" "${arg%%=*}"
@@ -54,7 +105,7 @@ _example__parse_commandline() {
       --*)
         if __find_option "$cmd" "$arg"; then
           if [[ "$ARGS" == 1 ]]
-          then __append_to_array "$VAR" "${words[++argi]}"
+          then __append_to_array "$VAR" "${words_dequoted[++argi]}"
           else __append_to_array "$VAR" "_OPT_ISSET_"
           fi
         fi;;
@@ -68,7 +119,7 @@ _example__parse_commandline() {
             if [[ "$ARGS" == 1 ]]; then
               if [[ -n "$trailing_chars" ]]
               then __append_to_array "$VAR" "$trailing_chars"
-              else __append_to_array "$VAR" "${words[++argi]}"
+              else __append_to_array "$VAR" "${words_dequoted[++argi]}"
               fi
               break;
             else
@@ -91,107 +142,55 @@ _example__parse_commandline() {
   done
 
   for ((; argi <= cword; ++argi)); do
-    case "${words[argi]}" in
+    case "${words_dequoted[argi]}" in
       -?*);;
-      *) POSITIONALS+=("${words[argi]}");;
+      *) POSITIONALS+=("${words_dequoted[argi]}");;
     esac
   done
 }
 
 _example__value_list() {
-  local duplicates=0
-  [[ "$1" == '-d' ]] && { duplicates=1; shift; }
   local separator="$1"; shift
 
   compopt -o nospace
 
-  local cur_unquoted break_pos in_quotes
-  _example__dequote "$cur" cur_unquoted break_pos in_quotes
-
-  if [[ -z "$cur_unquoted" ]]; then
+  if [[ -z "$cur" ]]; then
     COMPREPLY=("$@")
     return
   fi
 
   local value having_value having_values=() remaining_values=()
 
-  IFS="$separator" read -r -a having_values <<< "$cur_unquoted"
+  IFS="$separator" read -r -a having_values <<< "$cur"
 
-  if (( duplicates )); then
-    remaining_values=("$@")
-  else
-    for value; do
-      if ! _example__array_contains "$value" "${having_values[@]}"; then
-        remaining_values+=("$value")
-      fi
-    done
-  fi
+  for value; do
+    if ! _example__array_contains "$value" "${having_values[@]}"; then
+      remaining_values+=("$value")
+    fi
+  done
+
+  local oldcur="$cur"
 
   COMPREPLY=()
 
-  local cur_stripped="$cur_unquoted"
-  if (( break_pos > -1 )); then
-    cur_stripped="${cur_stripped:break_pos}"
-  fi
-
-  if [[ "${cur_unquoted: -1}" == "$separator" ]]; then
+  if [[ "${cur: -1}" == "$separator" ]]; then
     for value in "${remaining_values[@]}"; do
-      COMPREPLY+=("$cur_stripped$value")
+      COMPREPLY+=("$oldcur$value")
     done
   elif (( ${#remaining_values[@]} )); then
     if _example__array_contains "${having_values[-1]}" "$@"; then
-      COMPREPLY+=("$cur_stripped$separator")
+      COMPREPLY+=("$oldcur$separator")
     elif (( ${#having_values[@]} )); then
       local cur_last_value=${having_values[-1]}
-      cur_stripped="${cur_stripped%"$cur_last_value"}"
+      oldcur="${oldcur%"$cur_last_value"}"
 
       for value in "${remaining_values[@]}"; do
         if [[ "$value" == "$cur_last_value"* ]]; then
-          COMPREPLY+=("$cur_stripped$value")
+          COMPREPLY+=("$oldcur$value")
         fi
       done
     fi
   fi
-}
-
-_example__dequote() {
-  local in="$1" len=${#1} i=0 result='' ___break_pos=-1 ___in_quotes=0
-
-  for ((; i < len; ++i)); do
-    case "${in:i:1}" in
-      "'")
-        ___in_quotes=1
-        for ((++i; i < len; ++i)); do
-          [[ "${in:i:1}" == "'" ]] && { ___in_quotes=0; break; }
-          result+="${in:i:1}"
-        done;;
-      '"')
-        ___in_quotes=1
-        for ((++i; i < len; ++i)); do
-          [[ "${in:i:1}" == '"' ]] && { ___in_quotes=0; break; }
-
-          if [[ "${in:i:1}" == '\' ]]; then
-            result+="${in:$((++i)):1}"
-          else
-            result+="${in:i:1}"
-          fi
-        done;;
-      '\')
-        result+="${in:$((++i)):1}";;
-      [$COMP_WORDBREAKS])
-        result+="${in:i:1}"
-        ___break_pos=${#result};;
-      *)
-        result+="${in:i:1}";;
-    esac
-  done
-
-  local -n ___RESULT=$2
-  local -n ___BREAK_POS=$3
-  local -n ___IN_QUOTES=$4
-  ___RESULT="$result"
-  ___BREAK_POS=$___break_pos
-  ___IN_QUOTES=$___in_quotes
 }
 
 _example__array_contains() {
@@ -200,43 +199,37 @@ _example__array_contains() {
   return 1
 }
 
-_example__locales() {
-  COMPREPLY=($(compgen -W "$(command locale -a)" -- "$cur"))
-}
-
 _example__key_value_list() {
   local sep1="$1"; shift
   local sep2="$1"; shift
-  local -A keys=()
+  local -A funcs=()
+  local -A excludes=()
   local i
 
-  for ((i=1; i <= $#; i += 2)); do
-    keys["${@:i:1}"]="${@:i + 1:1}"
+  for ((i=1; i <= $#; i += 3)); do
+    funcs["${@:i:1}"]="${@:i + 1:1}"
+    excludes["${@:i:1}"]="${@:i + 2:1}"
   done
 
-  local strip_chars=''
-  [[ "$COMP_WORDBREAKS" == *"$sep1"* ]] && strip_chars+="$sep1"
-  [[ "$COMP_WORDBREAKS" == *"$sep2"* ]] && strip_chars+="$sep2"
-  [[ "${cur:0:1}" == '"' ]] && strip_chars=''
-  [[ "${cur:0:1}" == "'" ]] && strip_chars=''
-  local cur="$cur" break_pos in_quotes
-  _example__dequote "$cur" cur break_pos in_quotes
+  local cur="$cur"
 
   if [[ -z "$cur" ]]; then
-    COMPREPLY=("${!keys[@]}")
+    COMPREPLY=("${!funcs[@]}")
     return
   fi
 
-  local pair key value found_key cur_stripped="$cur"
-  local -a having_pairs having_keys remaining_keys
+  local pair key value found_key prefix v
+  local -a tmp having_pairs having_keys remaining_keys raw
 
   IFS="$sep1" read -r -a having_pairs <<< "$cur"
 
   for pair in "${having_pairs[@]}"; do
-    having_keys+=("${pair%%"$sep2"*}")
+    key="${pair%%"$sep2"*}"
+    IFS=' ' read -r -a tmp <<< "${excludes[$key]-}"
+    having_keys+=("${tmp[@]}")
   done
 
-  for key in "${!keys[@]}"; do
+  for key in "${!funcs[@]}"; do
     found_key=0
 
     for having_key in "${having_keys[@]}"; do
@@ -253,38 +246,25 @@ _example__key_value_list() {
 
   COMPREPLY=()
 
-  if [[ "${cur: -1}" == "$sep1" ]]; then
-    [[ -n "$strip_chars" ]] && cur_stripped="${cur_stripped##*[$strip_chars]}"
+  pair="${cur##*"$sep1"}"
+  prefix="${cur%"$pair"}"
 
-    for key in "${remaining_keys[@]}"; do
-      COMPREPLY+=("$cur_stripped$key")
+  if [[ "$pair" == *"$sep2"* ]]; then
+    key="${pair%%"$sep2"*}"
+    value="${pair#*"$sep2"}"
+    cur="$value"
+    ${funcs[$key]}
+    local result=()
+    for v in "${COMPREPLY[@]}"; do
+      result+=("$prefix$key$sep2$v")
     done
+    COMPREPLY=("${result[@]}")
   else
-    pair="${cur##*"$sep1"}"
-    if [[ "$pair" == *"$sep2"* ]]; then
-      key="${pair%%"$sep2"*}"
-      value="${pair##*"$sep2"}"
-      cur="$value"
-      ${keys[$key]}
-
-      cur_stripped="${cur_stripped:0:$(( ${#cur_stripped} - ${#value} ))}"
-      if [[ -n "$strip_chars" ]]; then
-          cur_stripped="${cur_stripped##*[$strip_chars]}"
+    for key in "${remaining_keys[@]}"; do
+      if [[ "$key" == "$pair"* ]]; then
+        COMPREPLY+=("$prefix$key")
       fi
-
-      for i in "${!COMPREPLY[@]}"; do
-        COMPREPLY[i]="$cur_stripped${COMPREPLY[i]}"
-      done
-    else
-      [[ -n "$strip_chars" ]] && cur_stripped="${cur_stripped##*[$strip_chars]}"
-      cur_stripped="${cur_stripped%"$pair"}"
-
-      for key in "${remaining_keys[@]}"; do
-        if [[ "$key" == "$pair"* ]]; then
-          COMPREPLY+=("$cur_stripped$key")
-        fi
-      done
-    fi
+    done
   fi
 }
 
@@ -297,21 +277,49 @@ _example__prefix_compreply() {
   done
 }
 
+_example__sq_quote() {
+  local s="$1"
+  local q="'" e="'\\''"
+  printf '%s' "${s//"$q"/$e}"
+}
+
+_example__dq_quote() {
+  local s="$1"
+  local s_bt='`' r_bt='\`'
+  local s_dl='$' r_dl='\$'
+  local s_dq='"' r_dq='\"'
+  s="${s//\\/\\\\}"
+  s="${s//"$s_bt"/$r_bt}"
+  s="${s//"$s_dl"/$r_dl}"
+  s="${s//"$s_dq"/$r_dq}"
+  printf '%s' "$s"
+}
+
 _example_start__-o() {
-  COMPREPLY=($(compgen -A user -- "$cur"))
+  COMPREPLY=($(compgen -W 'aa ab ae af ak am an ar as asa av ay az ba be bem bez bg bh bi bm bn bo br bs ca ce cgg ch chr co cr cs cu cv cy da dav de dv dz ebu ee el en eo es et eu fa ff fi fil fj fo fr fy ga gd gl gn gsw gu guz gv ha haw he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jmc jv ka kg ki kj kk kl kln km kn ko kok kr ks ku kv kw ky la lag lb lg li ln lo lt lu luo luy lv mas mer mfe mg mh mi mk ml mn mr ms mt my na naq nb nd ne ng nl nn no nr nv ny nyn oc oj om or os pa pi pl ps pt qu rm rn ro rof ru rw rwk sa saq sc sd se seh ses sg shi si sk sl sm sn so sq sr ss st su sv sw ta te teo tg th ti tk tl tn to tr ts tt tw ty tzm ug uk ur uz ve vi vo vun wa wo xh xog yi yo za zh zu' -- "$cur"))
 }
 
 _example_start__-o0() {
+  COMPREPLY=($(compgen -A user -- "$cur"))
+}
+
+_example_start__-o1() {
   COMPREPLY=($(compgen -A group -- "$cur"))
 }
 
 _example() {
-  local cur prev words cword split
+  local cur prev words cword split words_dequoted
   _init_completion -n =: || return
+  _CC_CUR="$cur"
+  local _cc_break _cc_inq
+  _example__dequote "$cur" cur _cc_break _cc_inq
+  compopt -o noquote
+  _example__dequote_words
 
   local END_OF_OPTIONS POSITIONALS
-  local -a OPT_help OPT_verbose OPT_deprecated_option OPT_preserve_env OPT_priority OPT_foreground OPT_background OPT_pid_file OPT_options OPT_pager
-
+  local -a OPT_help OPT_verbose OPT_deprecated_option OPT_preserve_env
+  local -a OPT_priority OPT_foreground OPT_background OPT_pid_file OPT_options
+  local -a OPT_pager
   _example__parse_commandline
 
   if (( 0 < ${#POSITIONALS[@]} )); then
@@ -352,6 +360,7 @@ _example_start() {
 
   __complete_option() {
     local opt="$1" cur="$2"
+    _CC_CUR_PREFIX_OPTION="$1"
 
     case "$opt" in --pid-file)
       if (( ${#OPT_background[@]} )); then
@@ -372,11 +381,12 @@ _example_start() {
         COMPREPLY=($(compgen -W 'low normal high realtime' -- "$cur"))
         compopt -o nosort
         return 0;;
-      --options|-o)
-        _example__key_value_list , = \
-          lang _example__locales \
-          user _example_start__-o \
-          group _example_start__-o0
+      -o|--options)
+        local -a a=()
+        a+=(lang _example_start__-o lang)
+        a+=(user _example_start__-o0 user)
+        a+=(group _example_start__-o1 group)
+        _example__key_value_list , = "${a[@]}"
         return 0;;
     esac
 
@@ -430,6 +440,7 @@ _example_start() {
 _example_view_log() {
   __complete_option() {
     local opt="$1" cur="$2" mode="$3" ret=0
+    _CC_CUR_PREFIX_OPTION="$1"
 
     (( ! ret )) && return 0
     [[ "$mode" == WITH_OPTIONAL ]] || return 1
@@ -462,6 +473,51 @@ _example_view_log() {
   return 1
 }
 
-complete -F _example example
+
+_example__finalize() {
+  local _CC_CUR _CC_CUR_PREFIX_OPTION
+  local word word_dequoted breakpos=-1 in_quote=0 word_prefix='' value
+  local -a out=()
+
+  _example "$@"
+  local rc=$?
+
+  word="$_CC_CUR"
+
+  if (( ${#_CC_CUR_PREFIX_OPTION} == 2 )); then
+    word="${word#-*${_CC_CUR_PREFIX_OPTION:1:1}}"
+  elif (( ${#_CC_CUR_PREFIX_OPTION} > 0 )); then
+    word="${word#"$_CC_CUR_PREFIX_OPTION"=}"
+  fi
+
+  _example__dequote "$word" word_dequoted breakpos in_quote
+
+  if (( breakpos != -1 )); then
+    word_prefix="${word_dequoted:0:breakpos}"
+  fi
+
+  for value in "${COMPREPLY[@]}"; do
+    if (( breakpos != -1 )) && [[ "$value" == "$word_prefix"* ]]; then
+      value="${value:$breakpos}"
+    fi
+
+    if [[ "$value" == *[!A-Za-z0-9_:,/+-]* ]]; then
+      case "$in_quote" in
+        0) value="$(printf '%q' "$value")"
+           value="${value//'\,'/,}";;
+        1) value="$(_example__sq_quote "$value")";;
+        2) value="$(_example__dq_quote "$value")";;
+      esac
+    fi
+
+    out+=("$value")
+  done
+
+  COMPREPLY=("${out[@]}")
+  return $rc
+}
+
+
+complete -F _example__finalize example
 
 # vim: ft=sh ts=2 sts=2 sw=2 et

@@ -4,12 +4,6 @@
 
 _example__query() {
 
-  __zsh_query_contains() {
-    local arg='' key="$1"; shift
-    for arg; do [[ "$key" == "$arg" ]] && return 0; done
-    return 1
-  }
-
   local cmd="$1"; shift
 
   case "$cmd" in
@@ -17,21 +11,15 @@ _example__query() {
       printf "%s" "${POSITIONALS[$1]}"
       return 0;;
     has_option)
-      local option='' with_incomplete=0
-      [[ "$1" == 'WITH_INCOMPLETE' ]] && { with_incomplete=1; shift; }
+      local option=''
 
       for option in "${HAVING_OPTIONS[@]}"; do
-        __zsh_query_contains "$option" "$@" && return 0
+        _example__array_contains "$option" "$@" && return 0
       done
-
-      (( with_incomplete )) && \
-        __zsh_query_contains "$INCOMPLETE_OPTION" "$@" && return 0
 
       return 1;;
     init)
-      local IFS=','
       local -a options=(${=1})
-      unset IFS
       shift;;
     *)
       echo "_example__query: argv[1]: invalid command" >&2
@@ -59,9 +47,10 @@ _example__query() {
   OPTION_VALUES=()
   INCOMPLETE_OPTION=''
 
+  local args=("${(Q)@}")
   local argi=2 # argi[1] is program name
-  for ((; argi <= $#; ++argi)); do
-    local arg="${@[$argi]}"
+  for ((; argi <= ${#args[@]}; ++argi)); do
+    local arg="${args[$argi]}"
     local have_trailing_arg=$(test $argi -lt $# && echo true || echo false)
 
     case "$arg" in
@@ -72,12 +61,10 @@ _example__query() {
         HAVING_OPTIONS+=("${arg%%=*}")
         OPTION_VALUES+=("${arg#*=}");;
       --*)
-        if __zsh_query_contains "$arg" "${long_opts_with_arg[@]}"; then
+        if _example__array_contains "$arg" "${long_opts_with_arg[@]}"; then
           if $have_trailing_arg; then
             HAVING_OPTIONS+=("$arg")
-            OPTION_VALUES+=("${@[$((++argi))]}")
-          else
-            INCOMPLETE_OPTION="$arg"
+            OPTION_VALUES+=("${args[$((++argi))]}")
           fi
         else
           HAVING_OPTIONS+=("$arg")
@@ -91,22 +78,20 @@ _example__query() {
           local option="-${arg:$i:1}"
           local trailing_chars="${arg:$((i+1))}"
 
-          if __zsh_query_contains "$option" "${short_opts_without_arg[@]}"; then
+          if _example__array_contains "$option" "${short_opts_without_arg[@]}"; then
             HAVING_OPTIONS+=("$option")
             OPTION_VALUES+=("")
-          elif __zsh_query_contains "$option" "${short_opts_with_arg[@]}"; then
+          elif _example__array_contains "$option" "${short_opts_with_arg[@]}"; then
             if [[ -n "$trailing_chars" ]]; then
               HAVING_OPTIONS+=("$option")
               OPTION_VALUES+=("$trailing_chars")
             elif $have_trailing_arg; then
               HAVING_OPTIONS+=("$option")
-              OPTION_VALUES+=("${@[$((++argi))]}")
-            else
-              INCOMPLETE_OPTION="$option"
+              OPTION_VALUES+=("${args[$((++argi))]}")
             fi
 
             continue 2
-          elif __zsh_query_contains "$option" "${short_opts_with_optional_arg[@]}"; then
+          elif _example__array_contains "$option" "${short_opts_with_optional_arg[@]}"; then
             HAVING_OPTIONS+=("$option")
             OPTION_VALUES+=("$trailing_chars") # may be empty
             continue 2
@@ -117,6 +102,12 @@ _example__query() {
         POSITIONALS+=("$arg");;
     esac
   done
+}
+
+_example__array_contains() {
+  local arg='' key="$1"; shift
+  for arg; do [[ "$key" == "$arg" ]] && return 0; done
+  return 1
 }
 
 _example_start__--preserve-env() {
@@ -135,14 +126,238 @@ _example_start__--priority() {
 }
 
 _example_start__-o() {
-  _values -s , -S = '' \
-    lang'[set language]':::_locales \
-    user'[set user]':::_users \
-    group'[set group]':::_groups
+  local items=(
+    aa:Afar
+    ab:Abkhazian
+    ae:Avestan
+    af:Afrikaans
+    ak:Akan
+    am:Amharic
+    an:Aragonese
+    ar:Arabic
+    as:Assamese
+    asa:Asu
+    av:Avaric
+    ay:Aymara
+    az:Azerbaijani
+    ba:Bashkir
+    be:Belarusian
+    bem:Bemba
+    bez:Bena
+    bg:Bulgarian
+    bh:'Bihari languages'
+    bi:Bislama
+    bm:Bambara
+    bn:Bengali
+    bo:Tibetan
+    br:Breton
+    bs:Bosnian
+    ca:Catalan
+    ce:Chechen
+    cgg:Chiga
+    ch:Chamorro
+    chr:Cherokee
+    co:Corsican
+    cr:Cree
+    cs:Czech
+    cu:'Church Slavic: Old Slavonic, Church Slavonic, Old Bulgarian, Old Church Slavonic'
+    cv:Chuvash
+    cy:Welsh
+    da:Danish
+    dav:Taita
+    de:German
+    dv:'Divehi: Dhivehi, Maldivian'
+    dz:Dzongkha
+    ebu:Embu
+    ee:Ewe
+    el:Greek
+    en:English
+    eo:Esperanto
+    es:Spanish
+    et:Estonian
+    eu:Basque
+    fa:Persian
+    ff:Fulah
+    fi:Finnish
+    fil:Filipino
+    fj:Fijian
+    fo:Faroese
+    fr:French
+    fy:'Western Frisian'
+    ga:Irish
+    gd:'Gaelic: Scottish Gaelic'
+    gl:Galician
+    gn:Guarani
+    gsw:'Swiss German'
+    gu:Gujarati
+    guz:Gusii
+    gv:Manx
+    ha:Hausa
+    haw:Hawaiian
+    he:Hebrew
+    hi:Hindi
+    ho:'Hiri Motu'
+    hr:Croatian
+    ht:'Haitian: Haitian Creole'
+    hu:Hungarian
+    hy:Armenian
+    hz:Herero
+    ia:'Interlingua (International Auxiliary Language Association)'
+    id:Indonesian
+    ie:'Interlingue: Occidental'
+    ig:Igbo
+    ii:'Sichuan Yi'
+    ik:Inupiaq
+    io:Ido
+    is:Icelandic
+    it:Italian
+    iu:Inuktitut
+    ja:Japanese
+    jmc:Machame
+    jv:Javanese
+    ka:Georgian
+    kg:Kongo
+    ki:Kikuyu
+    kj:'Kuanyama: Kwanyama'
+    kk:Kazakh
+    kl:Kalaallisut
+    kln:Kalenjin
+    km:'Central Khmer'
+    kn:Kannada
+    ko:Korean
+    kok:Konkani
+    kr:Kanuri
+    ks:Kashmiri
+    ku:Kurdish
+    kv:Komi
+    kw:Cornish
+    ky:'Kirghiz: Kyrgyz'
+    la:Latin
+    lag:Langi
+    lb:'Luxembourgish: Letzeburgesch'
+    lg:Ganda
+    li:'Limburgan: Limburger, Limburgish'
+    ln:Lingala
+    lo:Lao
+    lt:Lithuanian
+    lu:Luba-Katanga
+    luo:Luo
+    luy:Luyia
+    lv:Latvian
+    mas:Masai
+    mer:Meru
+    mfe:Morisyen
+    mg:Malagasy
+    mh:Marshallese
+    mi:'Māori'
+    mk:Macedonian
+    ml:Malayalam
+    mn:Mongolian
+    mr:Marathi
+    ms:Malay
+    mt:Maltese
+    my:Burmese
+    na:Nauru
+    naq:Nama
+    nb:'Norwegian Bokmål'
+    nd:'North Ndebele'
+    ne:Nepali
+    ng:Ndonga
+    nl:Dutch
+    nn:'Norwegian Nynorsk'
+    no:Norwegian
+    nr:'South Ndebele'
+    nv:'Navajo: Navaho'
+    ny:'Chichewa: Chewa, Nyanja'
+    nyn:Nyankole
+    oc:Occitan
+    oj:Ojibwa
+    om:Oromo
+    or:Oriya
+    os:'Ossetian: Ossetic'
+    pa:Punjabi
+    pi:Pali
+    pl:Polish
+    ps:Pashto
+    pt:Portuguese
+    qu:Quechua
+    rm:Romansh
+    rn:Rundi
+    ro:Romanian
+    rof:Rombo
+    ru:Russian
+    rw:Kinyarwanda
+    rwk:Rwa
+    sa:Sanskrit
+    saq:Samburu
+    sc:Sardinian
+    sd:Sindhi
+    se:'Northern Sami'
+    seh:Sena
+    ses:'Koyraboro Senni'
+    sg:Sango
+    shi:Tachelhit
+    si:Sinhala
+    sk:Slovak
+    sl:Slovenian
+    sm:Samoan
+    sn:Shona
+    so:Somali
+    sq:Albanian
+    sr:Serbian
+    ss:Swati
+    st:'Southern Sotho'
+    su:Sundanese
+    sv:Swedish
+    sw:Swahili
+    ta:Tamil
+    te:Telugu
+    teo:Teso
+    tg:Tajik
+    th:Thai
+    ti:Tigrinya
+    tk:Turkmen
+    tl:Tagalog
+    tn:Tswana
+    to:'Tonga (Tonga Islands)'
+    tr:Turkish
+    ts:Tsonga
+    tt:Tatar
+    tw:Twi
+    ty:Tahitian
+    tzm:'Central Morocco Tamazight'
+    ug:'Uighur: Uyghur'
+    uk:Ukrainian
+    ur:Urdu
+    uz:Uzbek
+    ve:Venda
+    vi:Vietnamese
+    vo:'Volapük'
+    vun:Vunjo
+    wa:Walloon
+    wo:Wolof
+    xh:Xhosa
+    xog:Soga
+    yi:Yiddish
+    yo:Yoruba
+    za:'Zhuang: Chuang'
+    zh:Chinese
+    zu:Zulu
+  )
+
+  _describe -- '' items
+}
+
+_example_start__-o0() {
+  local -a a=()
+  a+=(lang'[set language]':::_example_start__-o)
+  a+=(user'[set user]':::_users)
+  a+=(group'[set group]':::_groups)
+  _values -s , -S = '' "${a[@]}"
 }
 
 _example() {
-  local opts=-h,--help
+  local opts='-h --help'
   local HAVING_OPTIONS=() OPTION_VALUES=() POSITIONALS=() INCOMPLETE_OPTION=''
   _example__query init "$opts" "${words[@]}"
 
@@ -159,24 +374,23 @@ _example() {
 }
 
 _example_start() {
-  local opts=-v,--verbose,--deprecated-option,--preserve-env=,--priority=,--foreground,--background,--pid-file=,-o=,--options=,-h,--help
+  local opts='-v --verbose --deprecated-option --preserve-env= --priority= --foreground --background --pid-file= -o= --options= -h --help'
   local HAVING_OPTIONS=() OPTION_VALUES=() POSITIONALS=() INCOMPLETE_OPTION=''
   _example__query init "$opts" "${words[@]}"
 
   local -a args=(
     '*'{-v,--verbose}
+    '!''(--deprecated-option)'--deprecated-option
     '(--preserve-env)'--preserve-env=:' ':'_sequence _example_start__--preserve-env'
     '(--priority)'--priority=:' ':_example_start__--priority
     '(--background --foreground)'--foreground
     '(--foreground --background)'--background
-    '(--options -o)'{-o+,--options=}:' ':'{_example_start__-o}'
+    '(--options -o)'{-o+,--options=}:' ':'{_example_start__-o0}'
     '(- *)'{-h,--help}
     1:command1:'((start launch view-log))'
     2:command:_command_names
     '*'::argument:_normal
   )
-  _example__query has_option WITH_INCOMPLETE --deprecated-option &&\
-    args+=('(--deprecated-option)'--deprecated-option)
   _example__query has_option --background &&\
     args+=('(--pid-file)'--pid-file=:' ':_files)
   _arguments -S -s -w "${args[@]}"

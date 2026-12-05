@@ -4,6 +4,7 @@
 '''Exporting modules.'''
 
 from . import errors
+from . import example
 from . import cli, config, utils
 from . import shell, bash, fish, zsh
 from . import argparse_source, json_source, yaml_source
@@ -13,6 +14,7 @@ from . import help_parser
 
 __all__ = [
     'errors',
+    'example',
     'cli',
     'config',
     'utils',

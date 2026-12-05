@@ -78,6 +78,10 @@ p.add_argument(
     help='Show manual for topic')
 
 p.add_argument(
+    '--example', action='store_true',
+    help='Print an example definition file for crazy-complete')
+
+p.add_argument(
     '--parser-variable', default=None,
     help='Specify the variable name of the ArgumentParser object (for --input-type=python)')
 
@@ -285,6 +289,21 @@ def _get_config_from_options(opts):
     return conf
 
 
+def try_print_example(args):
+    '''Print an example definition file.'''
+
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument('--example', action='store_true')
+    opts, _ = parser.parse_known_args(args)
+
+    if not opts.example:
+        return
+
+    from . import example
+    example.print_example()
+    sys.exit(0)
+
+
 def try_print_manual(args):
     '''Print manual.'''
 
@@ -388,6 +407,7 @@ class Application:
         Raises:
             - argparse.ArgumentError
         '''
+        try_print_example(args)
         try_print_manual(args)
         try_batch(args)
         self.options = _crazy_complete_argument_parser.parse_args(args)
