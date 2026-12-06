@@ -67,6 +67,20 @@ While crazy-complete offers many advantages, there are some trade-offs to be awa
 Installation
 ============
 
+The simplest way to install crazy-complete is from [PyPI](https://pypi.org/project/crazy-complete/):
+
+```
+python3 -m pip install crazy-complete
+```
+
+Or, when using [uv](https://github.com/astral-sh/uv):
+
+```
+uv tool install crazy-complete
+```
+
+Prefer a native package? crazy-complete is packaged for:
+
 |Operating System       | Download                       | Command                                        |
 |-----------------------|--------------------------------|-------------------------------------------------
 |Arch Linux             | [%TAG%](%ARCHLINUX_URL%)       | `sudo pacman -U ./%ARCHLINUX_PACKAGE%`         |
@@ -81,12 +95,13 @@ Installation
 |Fedora 43              | [%TAG%](%FEDORA_43_URL%)       | `sudo dnf install ./%FEDORA_43_PACKAGE%`       |
 |OpenSuse (Tumbleweed)  | [%TAG%](%OPENSUSE_URL%)        | `sudo zypper install ./%OPENSUSE_PACKAGE%`     |
 
-- For other Linux distributions:
-  ```
-  git clone https://github.com/crazy-complete/crazy-complete
-  cd crazy-complete
-  python3 -m pip install .
-  ```
+Or install the latest development version from source:
+
+```
+git clone https://github.com/crazy-complete/crazy-complete
+cd crazy-complete
+python3 -m pip install .
+```
 
 Synopsis
 ========
