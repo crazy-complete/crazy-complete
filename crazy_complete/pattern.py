@@ -176,7 +176,7 @@ class PatternList(PatternBase):
         self.tokens.append(token)
 
 
-EXTGLOB_TOKENS = ('@(', '*(', '+(', '?(', '!(', '+(')
+EXTGLOB_TOKENS = ('@(', '*(', '+(', '?(', '!(')
 EXTGLOB_TOKENS_PRE = ('@', '*', '+', '?', '!', '+')
 
 
@@ -319,7 +319,10 @@ class GlobParser:
         if token in EXTGLOB_TOKENS:
             return self._parse_ext_glob(token)
 
-        return token
+        if isinstance(token, PatternBase):
+            return token
+
+        return Literal(token)
 
 
 def bash_glob_to_regex(pattern):
@@ -434,6 +437,15 @@ def test():
         (46, r'@(@("foo"|bar))',     r'((foo|bar))',        r'((foo|bar))'),
         (47, r'@(?|bar)',            r'(.|bar)',            r'(?|bar)'),
         (48, r'@(*baz|bar)',         r'(.*baz|bar)',        r'(*baz|bar)'),
+
+        # Free meta characters as Literals
+        (50, r'(a)',                 r'\(a\)',              r'(a)'),
+        (51, r'a)b',                 r'a\)b',               r'a)b'),
+        (52, r'a|b',                 r'a\|b',               r'a|b'),
+        (53, r'a]b',                 r'a\]b',               r"a']'b"),
+        (54, r'!a',                  r'!a',                 r'!a'),
+        (55, r'()',                  r'\(\)',               r'()'),
+        (56, r'@(a))',               r'(a)\)',              r'(a))'),
 
         # Syntax errors
         (70, r'@(foo',               ValueError,            ValueError),
