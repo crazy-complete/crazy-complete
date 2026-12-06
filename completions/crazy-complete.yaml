@@ -1,0 +1,232 @@
+prog: '%defines%'
+complete_bool: ['choices', ['True', 'False']]
+complete_topic: ['choices', [
+  # Completers
+  'alsa_card',
+  'alsa_device',
+  'charset',
+  'choices',
+  'color',
+  'combine',
+  'command',
+  'command_arg',
+  'commandline_string',
+  'date',
+  'date_format',
+  'directory',
+  'directory_list',
+  'environment',
+  'exec',
+  'exec_internal',
+  'file',
+  'file_list',
+  'filesystem_label',
+  'filesystem_type',
+  'filesystem_uuid',
+  'filter',
+  'float',
+  'gid',
+  'group',
+  'history',
+  'hostname',
+  'http',
+  'integer',
+  'ip_address',
+  'ip_protocol',
+  'jobs',
+  'key_value_list',
+  'key_value_list_exec',
+  'key_value_pair',
+  'key_value_pair_exec',
+  'language',
+  'list',
+  'locale',
+  'login_shell',
+  'mime_file',
+  'mountpoint',
+  'net_bssid',
+  'net_interface',
+  'net_port',
+  'net_ssid',
+  'none',
+  'partition_label',
+  'partition_uuid',
+  'pid',
+  'prefix',
+  'process',
+  'range',
+  'service',
+  'signal',
+  'suffix',
+  'terminal',
+  'timezone',
+  'uid',
+  'user',
+  'value_list',
+  'variable',
+
+  # Commandline keys
+  'aliases',
+  'help',
+  'options', 
+  'positionals',
+  'prog',
+  'wraps',
+
+  # Option / Positional keys
+  'capture',
+  'complete',
+  'final',
+  'groups',
+  'hidden',
+  'long_opt_arg_sep',
+  'metavar',
+  'nosort',
+  'number',
+  'option_strings',
+  'optional_arg',
+  'repeatable',
+  'when',
+
+  # Conditionals
+  'has_option',
+  'option_is',
+  'option_match',
+  'positional_contains',
+  'positional_count',
+  'positional_match'
+]]
+---
+prog: "crazy-complete"
+options:
+  - option_strings: ["-h", "--help"]
+    help: "show this help message and exit"
+    final: true
+
+  - option_strings: ["--version"]
+    help: "Show program version"
+    final: true
+
+  - option_strings: ["--manual"]
+    metavar: "TOPIC"
+    help: "Show manual for topic"
+    complete: 'complete_topic'
+    optional_arg: true
+    final: true
+
+  - option_strings: ["--example"]
+    help: "Print an example definition file for crazy-complete"
+    final: true
+
+  - option_strings: ["--parser-variable"]
+    metavar: "PARSER_VARIABLE"
+    help: "Specify the variable name of the ArgumentParser object (for --input-type=python)"
+    complete: ["none"]
+
+  - option_strings: ["--input-type"]
+    metavar: "INPUT_TYPE"
+    help: "Specify input file type"
+    complete: ["choices", ["yaml", "json", "python", "help", "completely", "auto"]]
+
+  - option_strings: ["--abbreviate-commands"]
+    metavar: "BOOL"
+    help: "Sets whether commands can be abbreviated"
+    complete: 'complete_bool'
+
+  - option_strings: ["--abbreviate-options"]
+    metavar: "BOOL"
+    help: "Sets whether options can be abbreviated"
+    complete: 'complete_bool'
+
+  - option_strings: ["--repeatable-options"]
+    metavar: "BOOL"
+    help: "Sets whether options are suggested multiple times during completion"
+    complete: 'complete_bool'
+
+  - option_strings: ["--inherit-options"]
+    metavar: "BOOL"
+    help: "Sets whether parent options are visible to subcommands"
+    complete: 'complete_bool'
+
+  - option_strings: ["--option-stacking"]
+    metavar: "BOOL"
+    help: "Sets whether short option stacking is allowed"
+    complete: 'complete_bool'
+
+  - option_strings: ["--long-option-argument-separator"]
+    metavar: "{space,equals,both}"
+    help: "Sets which separators are used for delimiting a long option from its argument"
+    complete: ["choices", ["space", "equals", "both"]]
+
+  - option_strings: ["--disable"]
+    metavar: "FEATURES"
+    help: "Disable features (hidden,final,groups,repeatable,when)"
+    complete: ['list', ['choices', ['hidden', 'final', 'groups', 'repeatable', 'when']]]
+
+  - option_strings: ["--vim-modeline"]
+    metavar: "BOOL"
+    help: "Sets whether a vim modeline comment shall be appended to the generated code"
+    complete: 'complete_bool'
+
+  - option_strings: ["--bash-completions-version"]
+    metavar: "VERSION"
+    help: "Generate code for a specific bash-completions version"
+    complete: ["none"]
+
+  - option_strings: ["--zsh-compdef"]
+    metavar: "BOOL"
+    help: "Sets whether #compdef is used in zsh scripts"
+    complete: 'complete_bool'
+
+  - option_strings: ["--fish-inline-conditions"]
+    metavar: "BOOL"
+    help: "Don't store conditions in a variable"
+    complete: 'complete_bool'
+
+  - option_strings: ["--include-file"]
+    metavar: "FILE"
+    help: "Include file in output"
+    complete: ["file"]
+
+  - option_strings: ["--comment"]
+    metavar: "COMMENT"
+    help: "Add a comment to output"
+    complete: ["none"]
+
+  - option_strings: ["--debug"]
+    help: "Enable debug mode"
+
+  - option_strings: ["--keep-comments"]
+    help: "Keep comments in generated output"
+
+  - option_strings: ["--max-line-length"]
+    metavar: "MAX_LINE_LENGTH"
+    help: "Set the maximum line length of the generated output"
+    complete: ["integer"]
+
+  - option_strings: ["--function-prefix"]
+    metavar: "PREFIX"
+    help: "Set the prefix used for generated functions"
+    complete: ["none"]
+
+  - option_strings: ["-o", "--output"]
+    metavar: "FILE"
+    help: "Write output to destination file [default: stdout]"
+    complete: ["file"]
+
+  - option_strings: ["-i", "--install-system-wide"]
+    help: "Write output to the system-wide completions dir of shell"
+
+  - option_strings: ["-u", "--uninstall-system-wide"]
+    help: "Uninstall the system-wide completion file for program"
+
+positionals:
+  - number: 1
+    metavar: 'ACTION'
+    help: 'Specify action'
+    complete: ['choices', ['bash', 'fish', 'zsh', 'yaml', 'json']]
+
+  - number: 2
+    metavar: 'FILE'
+    help: 'Specify input file'
+    complete: ['file']
