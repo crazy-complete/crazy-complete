@@ -1,6 +1,8 @@
 crazy-complete
 ==============
 
+![crazy-complete-logo](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/cclogo.png)
+
 Every program should have autocompletion in the shell to enhance user experience and productivity. crazy-complete helps solve this task by generating robust and reliable autocompletion scripts.
 
 **Key Features**:
@@ -91,6 +93,7 @@ Prefer a native package? crazy-complete is packaged for:
 |Ubuntu Jammy           | [%TAG%](%UBUNTU_JAMMY_URL%)    | `sudo apt install ./%UBUNTU_JAMMY_PACKAGE%`    |
 |Linux Mint 22          | [%TAG%](%LINUX_MINT_22_URL%)   | `sudo apt install ./%LINUX_MINT_22_PACKAGE%`   |
 |Linux Mint 21          | [%TAG%](%LINUX_MINT_21_URL%)   | `sudo apt install ./%LINUX_MINT_21_PACKAGE%`   |
+|Fedora 45              | [%TAG%](%FEDORA_45_URL%)       | `sudo dnf install ./%FEDORA_45_PACKAGE%`       |
 |Fedora 44              | [%TAG%](%FEDORA_44_URL%)       | `sudo dnf install ./%FEDORA_44_PACKAGE%`       |
 |Fedora 43              | [%TAG%](%FEDORA_43_URL%)       | `sudo dnf install ./%FEDORA_43_PACKAGE%`       |
 |OpenSuse (Tumbleweed)  | [%TAG%](%OPENSUSE_URL%)        | `sudo zypper install ./%OPENSUSE_PACKAGE%`     |

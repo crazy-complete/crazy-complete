@@ -1,6 +1,8 @@
 crazy-complete
 ==============
 
+![crazy-complete-logo](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/cclogo.png)
+
 Every program should have autocompletion in the shell to enhance user experience and productivity. crazy-complete helps solve this task by generating robust and reliable autocompletion scripts.
 
 **Key Features**:
@@ -67,26 +69,42 @@ While crazy-complete offers many advantages, there are some trade-offs to be awa
 Installation
 ============
 
+The simplest way to install crazy-complete is from [PyPI](https://pypi.org/project/crazy-complete/):
+
+```
+python3 -m pip install crazy-complete
+```
+
+Or, when using [uv](https://github.com/astral-sh/uv):
+
+```
+uv tool install crazy-complete
+```
+
+Prefer a native package? crazy-complete is packaged for:
+
 |Operating System       | Download                       | Command                                        |
 |-----------------------|--------------------------------|-------------------------------------------------
-|Arch Linux             | [0.3.9](https://github.com/crazy-complete/crazy-complete/releases/download/0.3.9/arch-linux-python-crazy-complete-0.3.9-1-any.pkg.tar.zst)       | `sudo pacman -U ./arch-linux-python-crazy-complete-0.3.9-1-any.pkg.tar.zst`         |
-|Debian Trixie          | [0.3.9](https://github.com/crazy-complete/crazy-complete/releases/download/0.3.9/debian-trixie-python-crazy-complete_0.3.9_all.deb)   | `sudo apt install ./debian-trixie-python-crazy-complete_0.3.9_all.deb`   |
-|Debian Bookworm        | [0.3.9](https://github.com/crazy-complete/crazy-complete/releases/download/0.3.9/debian-bookworm-python-crazy-complete_0.3.9_all.deb) | `sudo apt install ./debian-bookworm-python-crazy-complete_0.3.9_all.deb` |
-|Ubuntu Resolute        | [0.3.9](https://github.com/crazy-complete/crazy-complete/releases/download/0.3.9/ubuntu-resolute-python-crazy-complete_0.3.9_all.deb) | `sudo apt install ./ubuntu-resolute-python-crazy-complete_0.3.9_all.deb` |
-|Ubuntu Noble           | [0.3.9](https://github.com/crazy-complete/crazy-complete/releases/download/0.3.9/ubuntu-noble-python-crazy-complete_0.3.9_all.deb)    | `sudo apt install ./ubuntu-noble-python-crazy-complete_0.3.9_all.deb`    |
-|Ubuntu Jammy           | [0.3.9](https://github.com/crazy-complete/crazy-complete/releases/download/0.3.9/ubuntu-jammy-python-crazy-complete_0.3.9_all.deb)    | `sudo apt install ./ubuntu-jammy-python-crazy-complete_0.3.9_all.deb`    |
-|Linux Mint 22          | [0.3.9](https://github.com/crazy-complete/crazy-complete/releases/download/0.3.9/linux-mint-22-python-crazy-complete_0.3.9_all.deb)   | `sudo apt install ./linux-mint-22-python-crazy-complete_0.3.9_all.deb`   |
-|Linux Mint 21          | [0.3.9](https://github.com/crazy-complete/crazy-complete/releases/download/0.3.9/linux-mint-21-python-crazy-complete_0.3.9_all.deb)   | `sudo apt install ./linux-mint-21-python-crazy-complete_0.3.9_all.deb`   |
-|Fedora 44              | [0.3.9](https://github.com/crazy-complete/crazy-complete/releases/download/0.3.9/fedora-44-python-crazy-complete-0.3.9-1.noarch.rpm)       | `sudo dnf install ./fedora-44-python-crazy-complete-0.3.9-1.noarch.rpm`       |
-|Fedora 43              | [0.3.9](https://github.com/crazy-complete/crazy-complete/releases/download/0.3.9/fedora-43-python-crazy-complete-0.3.9-1.noarch.rpm)       | `sudo dnf install ./fedora-43-python-crazy-complete-0.3.9-1.noarch.rpm`       |
-|OpenSuse (Tumbleweed)  | [0.3.9](https://github.com/crazy-complete/crazy-complete/releases/download/0.3.9/opensuse-python-crazy-complete-0.3.9-1.noarch.rpm)        | `sudo zypper install ./opensuse-python-crazy-complete-0.3.9-1.noarch.rpm`     |
+|Arch Linux             | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/arch-linux-python-crazy-complete-1.0.0-1-any.pkg.tar.zst)       | `sudo pacman -U ./arch-linux-python-crazy-complete-1.0.0-1-any.pkg.tar.zst`         |
+|Debian Trixie          | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/debian-trixie-python-crazy-complete_1.0.0_all.deb)   | `sudo apt install ./debian-trixie-python-crazy-complete_1.0.0_all.deb`   |
+|Debian Bookworm        | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/debian-bookworm-python-crazy-complete_1.0.0_all.deb) | `sudo apt install ./debian-bookworm-python-crazy-complete_1.0.0_all.deb` |
+|Ubuntu Resolute        | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/ubuntu-resolute-python-crazy-complete_1.0.0_all.deb) | `sudo apt install ./ubuntu-resolute-python-crazy-complete_1.0.0_all.deb` |
+|Ubuntu Noble           | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/ubuntu-noble-python-crazy-complete_1.0.0_all.deb)    | `sudo apt install ./ubuntu-noble-python-crazy-complete_1.0.0_all.deb`    |
+|Ubuntu Jammy           | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/ubuntu-jammy-python-crazy-complete_1.0.0_all.deb)    | `sudo apt install ./ubuntu-jammy-python-crazy-complete_1.0.0_all.deb`    |
+|Linux Mint 22          | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/linux-mint-22-python-crazy-complete_1.0.0_all.deb)   | `sudo apt install ./linux-mint-22-python-crazy-complete_1.0.0_all.deb`   |
+|Linux Mint 21          | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/linux-mint-21-python-crazy-complete_1.0.0_all.deb)   | `sudo apt install ./linux-mint-21-python-crazy-complete_1.0.0_all.deb`   |
+|Fedora 45              | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/fedora-45-python-crazy-complete-1.0.0-1.noarch.rpm)       | `sudo dnf install ./fedora-45-python-crazy-complete-1.0.0-1.noarch.rpm`       |
+|Fedora 44              | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/fedora-44-python-crazy-complete-1.0.0-1.noarch.rpm)       | `sudo dnf install ./fedora-44-python-crazy-complete-1.0.0-1.noarch.rpm`       |
+|Fedora 43              | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/fedora-43-python-crazy-complete-1.0.0-1.noarch.rpm)       | `sudo dnf install ./fedora-43-python-crazy-complete-1.0.0-1.noarch.rpm`       |
+|OpenSuse (Tumbleweed)  | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/opensuse-python-crazy-complete-1.0.0-1.noarch.rpm)        | `sudo zypper install ./opensuse-python-crazy-complete-1.0.0-1.noarch.rpm`     |
 
-- For other Linux distributions:
-  ```
-  git clone https://github.com/crazy-complete/crazy-complete
-  cd crazy-complete
-  python3 -m pip install .
-  ```
+Or install the latest development version from source:
+
+```
+git clone https://github.com/crazy-complete/crazy-complete
+cd crazy-complete
+python3 -m pip install .
+```
 
 Synopsis
 ========
