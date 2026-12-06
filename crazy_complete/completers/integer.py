@@ -48,7 +48,7 @@ options:
 '''
 
 OUTPUT = r'''
-~ > example --integer=3<TAB>
+~ > example --time=3<TAB>
 s -- seconds  m -- minutes  h -- hours
 '''
 

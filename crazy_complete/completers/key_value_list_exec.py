@@ -20,7 +20,7 @@ SYNOPSIS = r'''
 ['key_value_list_exec', <PAIR_SEPARATOR>, <VALUE_SEPARATOR>, <COMMAND>]
 '''
 
-SHORT = 'Complete dynamically generated comma-separted lists of key=value pairs'
+SHORT = 'Complete dynamically generated comma-separated lists of key=value pairs'
 
 LONG = r'''
 `PAIR_SEPARATOR`:

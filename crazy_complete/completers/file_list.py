@@ -43,7 +43,7 @@ This is an alias for `['list', ['file']]`.
 '''
 
 ALSO = {
-    'list': 'For completing comma-separted lists using a completer',
+    'list': 'For completing comma-separated lists using a completer',
     'file': 'For completing file names',
     'directory_list': 'For completing comma-separated lists of directories',
 }

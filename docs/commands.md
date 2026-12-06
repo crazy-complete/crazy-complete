@@ -72,12 +72,12 @@
 
 ### User-defined commands
 
-| Command                                        | Description                                                            |
-| ---------------------------------------------- | ---------------------------------------------------------------------- |
-| [exec](#exec)                                  | Complete values from the output of a command or function               |
-| [exec\_internal](#exec_internal)               | Use the shell's internal completion mechanisms                         |
-| [key\_value\_list\_exec](#key_value_list_exec) | Complete dynamically generated comma-separted lists of key=value pairs |
-| [key\_value\_pair\_exec](#key_value_pair_exec) | Complete dynamically generated a key=value pairs                       |
+| Command                                        | Description                                                             |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| [exec](#exec)                                  | Complete values from the output of a command or function                |
+| [exec\_internal](#exec_internal)               | Use the shell's internal completion mechanisms                          |
+| [key\_value\_list\_exec](#key_value_list_exec) | Complete dynamically generated comma-separated lists of key=value pairs |
+| [key\_value\_pair\_exec](#key_value_pair_exec) | Complete dynamically generated key=value pairs                          |
 
 ---
 
@@ -774,7 +774,7 @@ file3  file4
 
 **SEE ALSO**
 
-- [list](#list): For completing comma-separted lists using a completer
+- [list](#list): For completing comma-separated lists using a completer
 
 - [file](#file): For completing file names
 
@@ -1186,7 +1186,7 @@ options:
 ```
 
 ```
-~ > example --integer=3<TAB>
+~ > example --time=3<TAB>
 s -- seconds  m -- minutes  h -- hours
 ```
 
@@ -2676,7 +2676,7 @@ write   -- Write data from a file
 
 ### key\_value\_list\_exec
 
-> Complete dynamically generated comma-separted lists of key=value pairs
+> Complete dynamically generated comma-separated lists of key=value pairs
 
 **SYNOPSIS**
 
@@ -2787,7 +2787,7 @@ repeatable  -- a repeatable option
 
 ### key\_value\_pair\_exec
 
-> Complete dynamically generated a key=value pairs
+> Complete dynamically generated key=value pairs
 
 **SYNOPSIS**
 

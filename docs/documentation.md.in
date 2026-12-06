@@ -296,7 +296,7 @@ positionals:
 
 > **Syntax**: `positional_match [NOCASE] NUMBER REGEX`
 
-> Checks if a positional matches an extended reguar expression.
+> Checks if a positional matches an extended regular expression.
 
 > If `NOCASE` is specified, perform a case-insensitive match.
 
@@ -343,7 +343,7 @@ Options can include a `capture` field to store their values for later use.
 
 The value of `capture` is the **name of a variable** that will receive all values passed to that option.
 
-- The captured variable is always an **array**, containing one element for each occurence of the option on the command line.
+- The captured variable is always an **array**, containing one element for each occurrence of the option on the command line.
 - This makes it easy to implement **context-sensitive completions** that depend on previously supplied option values
 
 > **NOTE:** In **Fish**, captured variables are stored as global variables.

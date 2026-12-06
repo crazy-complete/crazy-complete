@@ -19,11 +19,11 @@ Table of Contents
 - [Benefits of Using crazy-complete](#benefits-of-using-crazy-complete)
 - [Disadvantages of crazy-complete](#disadvantages-of-crazy-complete)
 - [Installation](#installation)
-- [Synposis](#synopsis)
+- [Synopsis](#synopsis)
 - [Usage examples](#usage-examples)
 - [Definition file examples](#definition-file-examples)
 - [Documentation](#documentation)
-- [Comparision with other auto-complete generators](#comparision-with-other-auto-complete-generators)
+- [Comparison with other auto-complete generators](#comparison-with-other-auto-complete-generators)
 - [Questions or problems](#questions-or-problems)
 
 Benefits of Using crazy-complete
@@ -167,10 +167,10 @@ Documentation
 
 See [docs/documentation.md](docs/documentation.md).
 
-Comparision with other auto-complete generators
+Comparison with other auto-complete generators
 ===============================================
 
-See [docs/comparision.md](docs/comparision.md) for a comparision with other tools.
+See [docs/comparison.md](docs/comparison.md) for a comparison with other tools.
 
 Questions or problems
 =====================

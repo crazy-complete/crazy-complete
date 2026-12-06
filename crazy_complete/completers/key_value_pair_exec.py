@@ -20,7 +20,7 @@ SYNOPSIS = r'''
 ['key_value_pair_exec', <VALUE_SEPARATOR>, <COMMAND>]
 '''
 
-SHORT = 'Complete dynamically generated a key=value pairs'
+SHORT = 'Complete dynamically generated key=value pairs'
 
 LONG = r'''
 `VALUE_SEPARATOR`:

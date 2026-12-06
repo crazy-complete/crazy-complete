@@ -15,6 +15,14 @@ short: 'Show a manual for a help topic'
 
 ---
 
+options: ['--example']
+short: 'Print an example definition file for crazy-complete'
+long: |
+  Prints a definition file that demonstrates the different features and
+  then exits.
+
+---
+
 options: ['--input-type']
 metavar: 'TYPE'
 default: 'auto'
@@ -169,6 +177,13 @@ metavar: 'BOOL'
 choices: ['True', 'False']
 default: 'False'
 short: 'Keep comments of helper functions used in the generated code'
+
+---
+
+options: ['--max-line-length']
+metavar: 'LENGTH'
+default: '80'
+short: 'Set the maximum line length of the generated output'
 
 ---
 
