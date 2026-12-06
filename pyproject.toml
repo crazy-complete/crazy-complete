@@ -1,6 +1,6 @@
 [project]
 name = "crazy-complete"
-version = "0.3.10"
+version = "1.0.0"
 description = "Generate shell completion files for all major shells"
 readme = "README.md"
 license = "GPL-3.0-or-later"
