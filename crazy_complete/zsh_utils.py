@@ -154,6 +154,9 @@ def make_positional_spec(
     if action == '_normal':
         return f'{num_spec}::{desc_spec}:{action}'
 
+    if action.startswith("'{shift words") and action.endswith(" _normal}'"):
+        return f'{num_spec}::{desc_spec}:{action}'
+
     action_escaped = escape_colon_in_quoted_string(action)
     return f'{num_spec}:{desc_spec}:{action_escaped}'
 

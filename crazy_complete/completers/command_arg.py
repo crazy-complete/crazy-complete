@@ -6,7 +6,7 @@
 from .. import messages as m
 from ..bash_complete import BashCompletionCode
 from ..fish_complete import FishCompleteCommandArg
-from ..zsh_complete import ZshComplFunc
+from ..zsh_complete import ZshCompletionBase
 from ..errors import CrazySchemaValidationError
 from ..scheme_validator import Context, has_set
 
@@ -73,6 +73,37 @@ def validate(ctxt, arguments):
         raise _error(msg, ctxt.positional)
 
 
+class ZshCompleteCommandArg(ZshCompletionBase):
+    '''Complete an argument of a command'''
+
+    def __init__(self, ctxt, positional_number):
+        self.ctxt = ctxt
+
+        if positional_number == 2:
+            self.code = '_normal'
+            return
+
+        # positional_number == 3 -> 'shift words; ((CURRENT-=1)); _normal'
+        # positional_number == 4 -> 'shift words words; ((CURRENT-=2)); _normal'
+        # ...
+        shift = 'shift' + (' words' * (positional_number - 2))
+        decrement = f'((CURRENT-={positional_number - 2}))'
+        self.code = f'{shift}; {decrement}; _normal'
+
+    def get_action_string(self):
+        if self.code == '_normal':
+            return self.code
+
+        return f"'{{{self.code}}}'"
+
+    def get_function(self):
+        if self.code == '_normal':
+            return self.code
+
+        funcname = self.ctxt.helpers.add_dynamic_func(self.ctxt, self.code)
+        return funcname
+
+
 def bash(_completer, ctxt, _trace):
     '''Implement command_arg for bash'''
     return BashCompletionCode(ctxt, '')
@@ -85,4 +116,4 @@ def fish(_completer, ctxt, _trace):
 
 def zsh(_completer, ctxt, _trace):
     '''Implement command_arg for zsh'''
-    return ZshComplFunc(ctxt, ['_normal'])
+    return ZshCompleteCommandArg(ctxt, ctxt.option.get_positional_num())
