@@ -85,18 +85,18 @@ Prefer a native package? crazy-complete is packaged for:
 
 |Operating System       | Download                       | Command                                        |
 |-----------------------|--------------------------------|-------------------------------------------------
-|Arch Linux             | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/arch-linux-python-crazy-complete-1.0.0-1-any.pkg.tar.zst)       | `sudo pacman -U ./arch-linux-python-crazy-complete-1.0.0-1-any.pkg.tar.zst`         |
-|Debian Trixie          | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/debian-trixie-python-crazy-complete_1.0.0_all.deb)   | `sudo apt install ./debian-trixie-python-crazy-complete_1.0.0_all.deb`   |
-|Debian Bookworm        | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/debian-bookworm-python-crazy-complete_1.0.0_all.deb) | `sudo apt install ./debian-bookworm-python-crazy-complete_1.0.0_all.deb` |
-|Ubuntu Resolute        | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/ubuntu-resolute-python-crazy-complete_1.0.0_all.deb) | `sudo apt install ./ubuntu-resolute-python-crazy-complete_1.0.0_all.deb` |
-|Ubuntu Noble           | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/ubuntu-noble-python-crazy-complete_1.0.0_all.deb)    | `sudo apt install ./ubuntu-noble-python-crazy-complete_1.0.0_all.deb`    |
-|Ubuntu Jammy           | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/ubuntu-jammy-python-crazy-complete_1.0.0_all.deb)    | `sudo apt install ./ubuntu-jammy-python-crazy-complete_1.0.0_all.deb`    |
-|Linux Mint 22          | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/linux-mint-22-python-crazy-complete_1.0.0_all.deb)   | `sudo apt install ./linux-mint-22-python-crazy-complete_1.0.0_all.deb`   |
-|Linux Mint 21          | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/linux-mint-21-python-crazy-complete_1.0.0_all.deb)   | `sudo apt install ./linux-mint-21-python-crazy-complete_1.0.0_all.deb`   |
-|Fedora 45              | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/fedora-45-python-crazy-complete-1.0.0-1.noarch.rpm)       | `sudo dnf install ./fedora-45-python-crazy-complete-1.0.0-1.noarch.rpm`       |
-|Fedora 44              | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/fedora-44-python-crazy-complete-1.0.0-1.noarch.rpm)       | `sudo dnf install ./fedora-44-python-crazy-complete-1.0.0-1.noarch.rpm`       |
-|Fedora 43              | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/fedora-43-python-crazy-complete-1.0.0-1.noarch.rpm)       | `sudo dnf install ./fedora-43-python-crazy-complete-1.0.0-1.noarch.rpm`       |
-|OpenSuse (Tumbleweed)  | [1.0.0](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.0/opensuse-python-crazy-complete-1.0.0-1.noarch.rpm)        | `sudo zypper install ./opensuse-python-crazy-complete-1.0.0-1.noarch.rpm`     |
+|Arch Linux             | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/arch-linux-python-crazy-complete-1.0.1-1-any.pkg.tar.zst)       | `sudo pacman -U ./arch-linux-python-crazy-complete-1.0.1-1-any.pkg.tar.zst`         |
+|Debian Trixie          | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/debian-trixie-python-crazy-complete_1.0.1_all.deb)   | `sudo apt install ./debian-trixie-python-crazy-complete_1.0.1_all.deb`   |
+|Debian Bookworm        | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/debian-bookworm-python-crazy-complete_1.0.1_all.deb) | `sudo apt install ./debian-bookworm-python-crazy-complete_1.0.1_all.deb` |
+|Ubuntu Resolute        | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/ubuntu-resolute-python-crazy-complete_1.0.1_all.deb) | `sudo apt install ./ubuntu-resolute-python-crazy-complete_1.0.1_all.deb` |
+|Ubuntu Noble           | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/ubuntu-noble-python-crazy-complete_1.0.1_all.deb)    | `sudo apt install ./ubuntu-noble-python-crazy-complete_1.0.1_all.deb`    |
+|Ubuntu Jammy           | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/ubuntu-jammy-python-crazy-complete_1.0.1_all.deb)    | `sudo apt install ./ubuntu-jammy-python-crazy-complete_1.0.1_all.deb`    |
+|Linux Mint 22          | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/linux-mint-22-python-crazy-complete_1.0.1_all.deb)   | `sudo apt install ./linux-mint-22-python-crazy-complete_1.0.1_all.deb`   |
+|Linux Mint 21          | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/linux-mint-21-python-crazy-complete_1.0.1_all.deb)   | `sudo apt install ./linux-mint-21-python-crazy-complete_1.0.1_all.deb`   |
+|Fedora 45              | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/fedora-45-python-crazy-complete-1.0.1-1.noarch.rpm)       | `sudo dnf install ./fedora-45-python-crazy-complete-1.0.1-1.noarch.rpm`       |
+|Fedora 44              | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/fedora-44-python-crazy-complete-1.0.1-1.noarch.rpm)       | `sudo dnf install ./fedora-44-python-crazy-complete-1.0.1-1.noarch.rpm`       |
+|Fedora 43              | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/fedora-43-python-crazy-complete-1.0.1-1.noarch.rpm)       | `sudo dnf install ./fedora-43-python-crazy-complete-1.0.1-1.noarch.rpm`       |
+|OpenSuse (Tumbleweed)  | [1.0.1](https://github.com/crazy-complete/crazy-complete/releases/download/1.0.1/opensuse-python-crazy-complete-1.0.1-1.noarch.rpm)        | `sudo zypper install ./opensuse-python-crazy-complete-1.0.1-1.noarch.rpm`     |
 
 Or install the latest development version from source:
 
