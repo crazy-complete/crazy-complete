@@ -150,6 +150,12 @@ crazy-complete --input-type=help yaml help_file
 grep --help | crazy-complete --input-type=help yaml /dev/stdin
 ```
 
+Convert an existing [completely](https://github.com/bashly-framework/completely) config:
+
+```
+crazy-complete --input-type=completely yaml completely.yaml
+```
+
 Generate shell auto completions for Bash:
 
 ```
